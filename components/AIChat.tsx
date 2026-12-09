@@ -43,7 +43,7 @@ export default function AIChat() {
         await import("@mlc-ai/web-llm");
 
       const selectedModel =
-        "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+        "SmolLM2-360M-Instruct-q4f16_1-MLC";
 
       const ai = await CreateMLCEngine(
         selectedModel,
@@ -129,7 +129,6 @@ export default function AIChat() {
   return (
     <main className="ai-page">
       <div className="ai-container">
-
         <h1>🍯 هوش مصنوعی کندو</h1>
         <p>دستیار هوشمند فارسی تو</p>
 
@@ -145,9 +144,7 @@ export default function AIChat() {
         )}
 
         {progress && (
-          <p className="ai-status">
-            {progress}
-          </p>
+          <p className="ai-status">{progress}</p>
         )}
 
         <div className="ai-messages">
@@ -190,7 +187,6 @@ export default function AIChat() {
             {busy ? "در حال پاسخ..." : "ارسال"}
           </button>
         </form>
-
       </div>
     </main>
   );
