@@ -17,10 +17,12 @@ export default function AIChat() {
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [message, setMessage] = useState("");
+
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "سلام! من هوش مصنوعی کندو هستم. چه کمکی از دستم برمیاد؟",
+      content:
+        "سلام! من هوش مصنوعی کندو هستم 🍯 چه کمکی از دستم برمیاد؟",
     },
   ]);
 
@@ -28,27 +30,32 @@ export default function AIChat() {
     if (loading || engine) return;
 
     setLoading(true);
-    setProgress("در حال آماده‌سازی موتور هوش مصنوعی...");
+    setProgress("در حال آماده‌سازی هوش مصنوعی...");
 
     try {
       if (!("gpu" in navigator)) {
         throw new Error(
-          "مرورگر شما از WebGPU پشتیبانی نمی‌کند. لطفاً از مرورگر سازگار استفاده کنید."
+          "مرورگر شما از WebGPU پشتیبانی نمی‌کند."
         );
       }
 
-      const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
+      const { CreateMLCEngine } =
+        await import("@mlc-ai/web-llm");
 
       const selectedModel =
-        "Qwen2-0.5B-Instruct-q4f16_1-MLC";
+        "Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 
-      const ai = await CreateMLCEngine(selectedModel, {
-        initProgressCallback: (report) => {
-          setProgress(
-            report.text || "در حال دانلود مدل..."
-          );
-        },
-      });
+      const ai = await CreateMLCEngine(
+        selectedModel,
+        {
+          initProgressCallback: (report) => {
+            setProgress(
+              report.text ||
+                "در حال دانلود مدل هوش مصنوعی..."
+            );
+          },
+        }
+      );
 
       setEngine(ai);
       setProgress("کندو آماده گفتگو است! 🍯");
@@ -56,7 +63,7 @@ export default function AIChat() {
     } catch (error) {
       setProgress(
         error instanceof Error
-          ? error.message
+          ? "خطا: " + error.message
           : "خطا در راه‌اندازی هوش مصنوعی"
       );
     } finally {
@@ -79,18 +86,19 @@ export default function AIChat() {
     setBusy(true);
 
     try {
-      const result = await engine.chat.completions.create({
-        messages: [
-          {
-            role: "system",
-            content:
-              "تو دستیار هوشمند فارسی کندو هستی. دوستانه، دقیق و مفید پاسخ بده. همیشه فارسی صحبت کن مگر اینکه کاربر زبان دیگری بخواهد.",
-          },
-          ...history,
-        ],
-        temperature: 0.7,
-        max_tokens: 500,
-      });
+      const result =
+        await engine.chat.completions.create({
+          messages: [
+            {
+              role: "system",
+              content:
+                "تو دستیار هوشمند فارسی کندو هستی. دوستانه، دقیق و مفید پاسخ بده. همیشه فارسی صحبت کن مگر اینکه کاربر زبان دیگری بخواهد.",
+            },
+            ...history,
+          ],
+          temperature: 0.7,
+          max_tokens: 500,
+        });
 
       const answer =
         result.choices[0]?.message?.content ||
@@ -98,15 +106,19 @@ export default function AIChat() {
 
       setMessages((old) => [
         ...old,
-        { role: "assistant", content: answer },
+        {
+          role: "assistant",
+          content: answer,
+        },
       ]);
 
-    } catch {
+    } catch (error) {
       setMessages((old) => [
         ...old,
         {
           role: "assistant",
-          content: "در پاسخ‌گویی مشکلی پیش آمد. دوباره تلاش کن.",
+          content:
+            "در پاسخ‌گویی مشکلی پیش آمد. لطفاً دوباره امتحان کن.",
         },
       ]);
     } finally {
@@ -117,6 +129,7 @@ export default function AIChat() {
   return (
     <main className="ai-page">
       <div className="ai-container">
+
         <h1>🍯 هوش مصنوعی کندو</h1>
         <p>دستیار هوشمند فارسی تو</p>
 
@@ -132,7 +145,9 @@ export default function AIChat() {
         )}
 
         {progress && (
-          <p className="ai-status">{progress}</p>
+          <p className="ai-status">
+            {progress}
+          </p>
         )}
 
         <div className="ai-messages">
@@ -168,11 +183,14 @@ export default function AIChat() {
 
           <button
             type="submit"
-            disabled={!engine || busy || !message.trim()}
+            disabled={
+              !engine || busy || !message.trim()
+            }
           >
-            {busy ? "..." : "ارسال"}
+            {busy ? "در حال پاسخ..." : "ارسال"}
           </button>
         </form>
+
       </div>
     </main>
   );
