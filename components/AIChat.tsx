@@ -4,45 +4,60 @@
 import { useState } from "react";
 import type { MLCEngineInterface } from "@mlc-ai/web-llm";
 
+type Message = {
+  role: "user" | "assistant";
+  content: string;
+};
+
 export default function AIChat() {
-  const [engine, setEngine] = useState<MLCEngineInterface | null>(null);
+  const [engine, setEngine] =
+    useState<MLCEngineInterface | null>(null);
+
   const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState("");
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  const [messages, setMessages] = useState<
-    { role: "user" | "assistant"; content: string }[]
-  >([]);
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      role: "assistant",
+      content: "سلام! من هوش مصنوعی کندو هستم. چه کمکی از دستم برمیاد؟",
+    },
+  ]);
 
   async function startAI() {
     if (loading || engine) return;
 
     setLoading(true);
-    setProgress("در حال آماده‌سازی هوش مصنوعی...");
+    setProgress("در حال آماده‌سازی موتور هوش مصنوعی...");
 
     try {
       if (!("gpu" in navigator)) {
-        throw new Error("مرورگر یا دستگاه شما از WebGPU پشتیبانی نمی‌کند.");
+        throw new Error(
+          "مرورگر شما از WebGPU پشتیبانی نمی‌کند. لطفاً از مرورگر سازگار استفاده کنید."
+        );
       }
 
       const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
 
-      const selectedModel = "Qwen2-0.5B-Instruct-q4f16_1-MLC";
+      const selectedModel =
+        "Qwen2-0.5B-Instruct-q4f16_1-MLC";
 
       const ai = await CreateMLCEngine(selectedModel, {
         initProgressCallback: (report) => {
           setProgress(
-            report.text || "در حال دانلود مدل هوش مصنوعی..."
+            report.text || "در حال دانلود مدل..."
           );
         },
       });
 
       setEngine(ai);
-      setProgress("هوش مصنوعی کندو آماده است!");
+      setProgress("کندو آماده گفتگو است! 🍯");
+
     } catch (error) {
       setProgress(
-        error instanceof Error ? error.message : "خطا در راه‌اندازی مدل"
+        error instanceof Error
+          ? error.message
+          : "خطا در راه‌اندازی هوش مصنوعی"
       );
     } finally {
       setLoading(false);
@@ -54,9 +69,9 @@ export default function AIChat() {
 
     if (!value || !engine || busy) return;
 
-    const history = [
+    const history: Message[] = [
       ...messages,
-      { role: "user" as const, content: value },
+      { role: "user", content: value },
     ];
 
     setMessages(history);
@@ -68,7 +83,8 @@ export default function AIChat() {
         messages: [
           {
             role: "system",
-            content: "تو دستیار فارسی و دوستانه کندو هستی. همیشه واضح، مفید و به زبان فارسی پاسخ بده.",
+            content:
+              "تو دستیار هوشمند فارسی کندو هستی. دوستانه، دقیق و مفید پاسخ بده. همیشه فارسی صحبت کن مگر اینکه کاربر زبان دیگری بخواهد.",
           },
           ...history,
         ],
@@ -77,18 +93,20 @@ export default function AIChat() {
       });
 
       const answer =
-        result.choices[0]?.message?.content || "پاسخی دریافت نشد.";
+        result.choices[0]?.message?.content ||
+        "متأسفانه پاسخی دریافت نکردم.";
 
       setMessages((old) => [
         ...old,
         { role: "assistant", content: answer },
       ]);
+
     } catch {
       setMessages((old) => [
         ...old,
         {
           role: "assistant",
-          content: "در پاسخ‌گویی مشکلی پیش آمد. دوباره امتحان کن.",
+          content: "در پاسخ‌گویی مشکلی پیش آمد. دوباره تلاش کن.",
         },
       ]);
     } finally {
@@ -103,16 +121,30 @@ export default function AIChat() {
         <p>دستیار هوشمند فارسی تو</p>
 
         {!engine && (
-          <button onClick={startAI} disabled={loading}>
-            {loading ? "در حال آماده‌سازی..." : "شروع هوش مصنوعی"}
+          <button
+            onClick={startAI}
+            disabled={loading}
+          >
+            {loading
+              ? "در حال آماده‌سازی..."
+              : "شروع هوش مصنوعی"}
           </button>
         )}
 
-        {progress && <p>{progress}</p>}
+        {progress && (
+          <p className="ai-status">{progress}</p>
+        )}
 
         <div className="ai-messages">
           {messages.map((item, index) => (
-            <div className={`ai-message ${item.role === "user" ? "user" : "ai"}`} key={index}>
+            <div
+              key={index}
+              className={
+                item.role === "user"
+                  ? "ai-message user"
+                  : "ai-message ai"
+              }
+            >
               {item.content}
             </div>
           ))}
@@ -127,11 +159,17 @@ export default function AIChat() {
         >
           <input
             value={message}
-            onChange={(event) => setMessage(event.target.value)}
+            onChange={(event) =>
+              setMessage(event.target.value)
+            }
             placeholder="سؤالت رو بنویس..."
             disabled={!engine || busy}
           />
-          <button type="submit" disabled={!engine || busy || !message.trim()}>
+
+          <button
+            type="submit"
+            disabled={!engine || busy || !message.trim()}
+          >
             {busy ? "..." : "ارسال"}
           </button>
         </form>
