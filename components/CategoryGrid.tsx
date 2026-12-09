@@ -11,7 +11,7 @@ const categories = [
     icon: "🤖",
     title: "هوش مصنوعی",
     description: "ابزارهای هوشمند و کاربردی",
-    link: "#ai",
+    link: "/ai",
     color: "purple",
   },
   {
