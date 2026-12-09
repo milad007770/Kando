@@ -28,7 +28,7 @@ export default function AIChat() {
 
       const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
 
-      const selectedModel = "Qwen2-0.5B-Instruct-q4f32_1-MLC";
+      const selectedModel = "Qwen2-0.5B-Instruct-q4f16_1-MLC";
 
       const ai = await CreateMLCEngine(selectedModel, {
         initProgressCallback: (report) => {
