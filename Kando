@@ -1,0 +1,15 @@
+kando/
+├── app/
+│   ├── page.tsx
+│   ├── layout.tsx
+│   └── globals.css
+├── components/
+│   ├── Header.tsx
+│   ├── SearchBox.tsx
+│   ├── Hero.tsx
+│   ├── CategoryGrid.tsx
+│   └── Footer.tsx
+├── public/
+│   └── images/
+├── package.json
+└── README.md
