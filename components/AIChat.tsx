@@ -2,84 +2,138 @@
 "use client";
 
 import { useState } from "react";
-
-const answers: Record<string, string> = {
-  "ایده کسب‌وکار بده":
-    "یک ایده جذاب: سامانه کشف تخفیف‌های واقعی فروشگاه‌های آنلاین با امکان مقایسه قیمت و اطلاع‌رسانی به کاربران.",
-
-  "یک متن تبلیغاتی بنویس":
-    "با کندو، دنیایی از فرصت‌های تازه را کشف کن! خرید هوشمند، سرگرمی و ابزارهای کاربردی؛ همه در یک جا.",
-
-  "یک موضوع جالب معرفی کن":
-    "آیا می‌دانستی زنبورها می‌توانند با حرکت بدن خود، اطلاعات مربوط به محل غذا را به یکدیگر منتقل کنند؟"
-};
+import type { MLCEngineInterface } from "@mlc-ai/web-llm";
 
 export default function AIChat() {
+  const [engine, setEngine] = useState<MLCEngineInterface | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [progress, setProgress] = useState("");
   const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
   const [messages, setMessages] = useState<
-    { role: string; text: string }[]
-  >([
-    {
-      role: "ai",
-      text: "سلام! من دستیار کندو هستم. چه کمکی از دستم برمیاد؟"
+    { role: "user" | "assistant"; content: string }[]
+  >([]);
+
+  async function startAI() {
+    if (loading || engine) return;
+
+    setLoading(true);
+    setProgress("در حال آماده‌سازی هوش مصنوعی...");
+
+    try {
+      if (!("gpu" in navigator)) {
+        throw new Error("مرورگر یا دستگاه شما از WebGPU پشتیبانی نمی‌کند.");
+      }
+
+      const { CreateMLCEngine } = await import("@mlc-ai/web-llm");
+
+      const selectedModel = "Qwen2-0.5B-Instruct-q4f32_1-MLC";
+
+      const ai = await CreateMLCEngine(selectedModel, {
+        initProgressCallback: (report) => {
+          setProgress(
+            report.text || "در حال دانلود مدل هوش مصنوعی..."
+          );
+        },
+      });
+
+      setEngine(ai);
+      setProgress("هوش مصنوعی کندو آماده است!");
+    } catch (error) {
+      setProgress(
+        error instanceof Error ? error.message : "خطا در راه‌اندازی مدل"
+      );
+    } finally {
+      setLoading(false);
     }
-  ]);
+  }
 
-  function sendMessage(text = message) {
-    const value = text.trim();
-    if (!value) return;
+  async function sendMessage() {
+    const value = message.trim();
 
-    const answer =
-      answers[value] ||
-      "سؤال جالبیه! من در نسخه اولیه کندو هستم. می‌تونی از گزینه‌های پیشنهادی استفاده کنی.";
+    if (!value || !engine || busy) return;
 
-    setMessages((old) => [
-      ...old,
-      { role: "user", text: value },
-      { role: "ai", text: answer }
-    ]);
+    const history = [
+      ...messages,
+      { role: "user" as const, content: value },
+    ];
 
+    setMessages(history);
     setMessage("");
+    setBusy(true);
+
+    try {
+      const result = await engine.chat.completions.create({
+        messages: [
+          {
+            role: "system",
+            content: "تو دستیار فارسی و دوستانه کندو هستی. همیشه واضح، مفید و به زبان فارسی پاسخ بده.",
+          },
+          ...history,
+        ],
+        temperature: 0.7,
+        max_tokens: 500,
+      });
+
+      const answer =
+        result.choices[0]?.message?.content || "پاسخی دریافت نشد.";
+
+      setMessages((old) => [
+        ...old,
+        { role: "assistant", content: answer },
+      ]);
+    } catch {
+      setMessages((old) => [
+        ...old,
+        {
+          role: "assistant",
+          content: "در پاسخ‌گویی مشکلی پیش آمد. دوباره امتحان کن.",
+        },
+      ]);
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
     <main className="ai-page">
       <div className="ai-container">
-        <h1>🍯 کندو AI</h1>
-        <p>دستیار هوشمند فارسی کندو</p>
+        <h1>🍯 هوش مصنوعی کندو</h1>
+        <p>دستیار هوشمند فارسی تو</p>
+
+        {!engine && (
+          <button onClick={startAI} disabled={loading}>
+            {loading ? "در حال آماده‌سازی..." : "شروع هوش مصنوعی"}
+          </button>
+        )}
+
+        {progress && <p>{progress}</p>}
 
         <div className="ai-messages">
           {messages.map((item, index) => (
-            <div
-              key={index}
-              className={`ai-message ${item.role}`}
-            >
-              {item.text}
+            <div className={`ai-message ${item.role === "user" ? "user" : "ai"}`} key={index}>
+              {item.content}
             </div>
           ))}
         </div>
 
-        <div className="ai-suggestions">
-          {Object.keys(answers).map((item) => (
-            <button key={item} onClick={() => sendMessage(item)}>
-              {item}
-            </button>
-          ))}
-        </div>
-
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
+          className="ai-input"
+          onSubmit={(event) => {
+            event.preventDefault();
             sendMessage();
           }}
-          className="ai-input"
         >
           <input
             value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="پیامت رو بنویس..."
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder="سؤالت رو بنویس..."
+            disabled={!engine || busy}
           />
-          <button type="submit">ارسال</button>
+          <button type="submit" disabled={!engine || busy || !message.trim()}>
+            {busy ? "..." : "ارسال"}
+          </button>
         </form>
       </div>
     </main>
