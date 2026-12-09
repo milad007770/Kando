@@ -1,151 +1,74 @@
-
 "use client";
 
 import { useState } from "react";
-import type { MLCEngineInterface } from "@mlc-ai/web-llm";
 
 type Message = {
   role: "user" | "assistant";
   content: string;
 };
 
+const knowledge = [
+  {
+    keywords: ["سلام", "درود", "خوبی"],
+    answer: "سلام! خوش اومدی به کندو 🍯 چطور می‌تونم کمکت کنم؟",
+  },
+  {
+    keywords: ["کندو", "درباره"],
+    answer: "کندو یک دنیای دیجیتال برای کشف ابزارها، خرید هوشمند، سرگرمی و خدمات کاربردیه.",
+  },
+  {
+    keywords: ["هوش مصنوعی", "ai"],
+    answer: "من دستیار آزمایشی کندو هستم. می‌تونم درباره امکانات کندو و موضوعات از پیش تعریف‌شده راهنمایی‌ات کنم.",
+  },
+  {
+    keywords: ["خرید", "قیمت"],
+    answer: "برای خرید هوشمند، بخش خرید کندو رو دنبال کن. هدف ما کمک به پیدا کردن انتخاب‌های بهتره.",
+  },
+  {
+    keywords: ["خداحافظ", "فعلا"],
+    answer: "خوشحال شدم باهات صحبت کردم! دوباره به کندو سر بزن ❤️",
+  },
+];
+
+function getAnswer(question: string) {
+  const normalized = question.toLowerCase();
+
+  const result = knowledge.find((item) =>
+    item.keywords.some((word) => normalized.includes(word))
+  );
+
+  return result?.answer ??
+    "سؤالت رو دریافت کردم! فعلاً بانک اطلاعاتی من محدوده و هنوز موتور مدل زبانی واقعی ندارم. 🍯";
+}
+
 export default function AIChat() {
-  const [engine, setEngine] =
-    useState<MLCEngineInterface | null>(null);
-
-  const [loading, setLoading] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState("");
   const [message, setMessage] = useState("");
-
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content:
-        "سلام! من هوش مصنوعی کندو هستم 🍯 چه کمکی از دستم برمیاد؟",
+      content: "سلام! من دستیار کندو هستم 🍯 چطور می‌تونم کمکت کنم؟",
     },
   ]);
 
-  async function startAI() {
-    if (loading || engine) return;
-
-    setLoading(true);
-    setProgress("در حال آماده‌سازی هوش مصنوعی...");
-
-    try {
-      if (!("gpu" in navigator)) {
-        throw new Error(
-          "مرورگر شما از WebGPU پشتیبانی نمی‌کند."
-        );
-      }
-
-      const { CreateMLCEngine } =
-        await import("@mlc-ai/web-llm");
-
-      const selectedModel =
-        "SmolLM2-360M-Instruct-q4f16_1-MLC";
-
-      const ai = await CreateMLCEngine(
-        selectedModel,
-        {
-          initProgressCallback: (report) => {
-            setProgress(
-              report.text ||
-                "در حال دانلود مدل هوش مصنوعی..."
-            );
-          },
-        }
-      );
-
-      setEngine(ai);
-      setProgress("کندو آماده گفتگو است! 🍯");
-
-    } catch (error) {
-      setProgress(
-        error instanceof Error
-          ? "خطا: " + error.message
-          : "خطا در راه‌اندازی هوش مصنوعی"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function sendMessage() {
+  function sendMessage() {
     const value = message.trim();
 
-    if (!value || !engine || busy) return;
+    if (!value) return;
 
-    const history: Message[] = [
-      ...messages,
+    setMessages((old) => [
+      ...old,
       { role: "user", content: value },
-    ];
+      { role: "assistant", content: getAnswer(value) },
+    ]);
 
-    setMessages(history);
     setMessage("");
-    setBusy(true);
-
-    try {
-      const result =
-        await engine.chat.completions.create({
-          messages: [
-            {
-              role: "system",
-              content:
-                "تو دستیار هوشمند فارسی کندو هستی. دوستانه، دقیق و مفید پاسخ بده. همیشه فارسی صحبت کن مگر اینکه کاربر زبان دیگری بخواهد.",
-            },
-            ...history,
-          ],
-          temperature: 0.7,
-          max_tokens: 500,
-        });
-
-      const answer =
-        result.choices[0]?.message?.content ||
-        "متأسفانه پاسخی دریافت نکردم.";
-
-      setMessages((old) => [
-        ...old,
-        {
-          role: "assistant",
-          content: answer,
-        },
-      ]);
-
-    } catch (error) {
-      setMessages((old) => [
-        ...old,
-        {
-          role: "assistant",
-          content:
-            "در پاسخ‌گویی مشکلی پیش آمد. لطفاً دوباره امتحان کن.",
-        },
-      ]);
-    } finally {
-      setBusy(false);
-    }
   }
 
   return (
     <main className="ai-page">
       <div className="ai-container">
         <h1>🍯 هوش مصنوعی کندو</h1>
-        <p>دستیار هوشمند فارسی تو</p>
-
-        {!engine && (
-          <button
-            onClick={startAI}
-            disabled={loading}
-          >
-            {loading
-              ? "در حال آماده‌سازی..."
-              : "شروع هوش مصنوعی"}
-          </button>
-        )}
-
-        {progress && (
-          <p className="ai-status">{progress}</p>
-        )}
+        <p>دستیار فارسی کندو</p>
 
         <div className="ai-messages">
           {messages.map((item, index) => (
@@ -171,20 +94,12 @@ export default function AIChat() {
         >
           <input
             value={message}
-            onChange={(event) =>
-              setMessage(event.target.value)
-            }
-            placeholder="سؤالت رو بنویس..."
-            disabled={!engine || busy}
+            onChange={(event) => setMessage(event.target.value)}
+            placeholder="پیامت رو بنویس..."
           />
 
-          <button
-            type="submit"
-            disabled={
-              !engine || busy || !message.trim()
-            }
-          >
-            {busy ? "در حال پاسخ..." : "ارسال"}
+          <button type="submit" disabled={!message.trim()}>
+            ارسال
           </button>
         </form>
       </div>
