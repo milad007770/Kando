@@ -13,7 +13,7 @@ const phones = [
     ram: "12GB",
     camera: "48MP",
     battery: "5088mAh",
-    image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=500",
+    image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500",
   },
   {
     id: 2,
@@ -46,7 +46,7 @@ const phones = [
     ram: "8GB",
     camera: "48MP",
     battery: "3582mAh",
-    image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=500",
+    image: "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?w=500",
   },
   {
     id: 5,
@@ -172,7 +172,6 @@ export default function PhonesPage() {
         }}>
           {filtered.map((phone) => (
             <article key={phone.id} style={cardStyle}>
-
               <div style={{
                 height: 190,
                 display: "flex",
