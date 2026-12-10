@@ -172,6 +172,7 @@ export default function PhonesPage() {
         }}>
           {filtered.map((phone) => (
             <article key={phone.id} style={cardStyle}>
+
               <div style={{
                 height: 190,
                 display: "flex",
@@ -208,6 +209,52 @@ export default function PhonesPage() {
               <p>رم: {phone.ram}</p>
               <p>دوربین: {phone.camera}</p>
               <p>باتری: {phone.battery}</p>
+
+              <div style={{
+                display: "grid",
+                gridTemplateColumns: "1fr 1fr",
+                gap: 8,
+                marginTop: 15,
+                marginBottom: 12,
+              }}>
+                <a
+                  href={`https://torob.com/search/?query=${encodeURIComponent(
+                    phone.name + " " + phone.storage
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    background: "#fff1e8",
+                    color: "#e76b25",
+                    padding: 12,
+                    borderRadius: 10,
+                    textAlign: "center",
+                    textDecoration: "none",
+                    fontWeight: "bold",
+                  }}
+                >
+                  🔎 ترب
+                </a>
+
+                <a
+                  href={`https://www.digikala.com/search/?q=${encodeURIComponent(
+                    phone.name + " " + phone.storage
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    background: "#fff0f0",
+                    color: "#d92d42",
+                    padding: 12,
+                    borderRadius: 10,
+                    textAlign: "center",
+                    textDecoration: "none",
+                    fontWeight: "bold",
+                  }}
+                >
+                  🛍️ دیجی‌کالا
+                </a>
+              </div>
 
               <button
                 onClick={() => toggleCompare(phone.id)}
