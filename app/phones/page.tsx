@@ -13,7 +13,7 @@ const phones = [
     ram: "12GB",
     camera: "48MP",
     battery: "5088mAh",
-    image: "📱",
+    image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=500",
   },
   {
     id: 2,
@@ -24,7 +24,7 @@ const phones = [
     ram: "12GB",
     camera: "200MP",
     battery: "5000mAh",
-    image: "📱",
+    image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=500",
   },
   {
     id: 3,
@@ -35,7 +35,7 @@ const phones = [
     ram: "16GB",
     camera: "50MP",
     battery: "5410mAh",
-    image: "📱",
+    image: "https://images.unsplash.com/photo-1598327105666-5b89351aff97?w=500",
   },
   {
     id: 4,
@@ -46,7 +46,7 @@ const phones = [
     ram: "8GB",
     camera: "48MP",
     battery: "3582mAh",
-    image: "📱",
+    image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=500",
   },
   {
     id: 5,
@@ -57,7 +57,7 @@ const phones = [
     ram: "12GB",
     camera: "200MP",
     battery: "5000mAh",
-    image: "📱",
+    image: "https://images.unsplash.com/photo-1610945265064-0e34e5519bbf?w=500",
   },
 ];
 
@@ -128,7 +128,7 @@ export default function PhonesPage() {
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="🔍 نام گوشی رو وارد کن..."
+          placeholder="🔍 نام گوشی رو جستجو کن..."
           style={inputStyle}
         />
 
@@ -172,12 +172,27 @@ export default function PhonesPage() {
         }}>
           {filtered.map((phone) => (
             <article key={phone.id} style={cardStyle}>
+
               <div style={{
-                textAlign: "center",
-                fontSize: 55,
-                padding: 18,
+                height: 190,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                padding: 12,
+                background: "#fff",
+                borderRadius: 12,
+                marginBottom: 15,
               }}>
-                {phone.image}
+                <img
+                  src={phone.image}
+                  alt={phone.name}
+                  loading="lazy"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                  }}
+                />
               </div>
 
               <span style={{ color: "#a87513" }}>
@@ -257,7 +272,7 @@ export default function PhonesPage() {
           fontSize: 12,
           color: "#999",
         }}>
-          قیمت‌های این نسخه آزمایشی هستند و قیمت فروشگاه‌های واقعی نیستند.
+          قیمت‌ها آزمایشی هستند و قیمت فروشگاه‌های واقعی نیستند.
         </p>
       </div>
     </main>
