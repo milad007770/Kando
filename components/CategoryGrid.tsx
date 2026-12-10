@@ -4,7 +4,7 @@ const categories = [
     icon: "🛍️",
     title: "خرید هوشمند",
     description: "مقایسه قیمت و پیدا کردن بهترین خرید",
-    link: "#shopping",
+    link: "/phones",
     color: "gold",
   },
   {
